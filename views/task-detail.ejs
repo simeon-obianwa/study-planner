@@ -5,112 +5,192 @@
             <a href="/dashboard" class="btn-link">&larr; Back to Dashboard</a>
         </div>
 
-        <% if (noticeMessage) { %>
-            <div class="alert-success" role="status">
-                <strong>Notification:</strong>
-                <%= noticeMessage %>
+        <% if (errorMessage) { %>
+            <div class="alert-error" role="alert">
+                <strong>Validation Error:</strong>
+                <%= errorMessage %>
             </div>
             <% } %>
 
-                <% if (!task) { %>
-                    <h1>Task Not Found</h1>
-                    <p class="empty-state">The requested study task could not be found or no longer exists in this
-                        session.</p>
-                    <% } else { const overdue=task.status !==TaskStatus.COMPLETED && isOverdue(task.dueDate); %>
-                        <div class="detail-header">
-                            <div class="detail-badges">
-                                <span class="badge task-id-badge">
-                                    <%= task.taskCode || 'SP-000' %>
-                                </span>
-                                <span class="badge status-<%= task.status.toLowerCase() %>">
-                                    <%= task.status.replace('_', ' ' ) %>
-                                </span>
-                                <span class="badge priority-<%= (task.priority || 'MEDIUM').toLowerCase() %>">
-                                    <%= task.priority || 'MEDIUM' %>
-                                </span>
-                            </div>
-                            <h1>
-                                <%= task.title %>
-                            </h1>
-                        </div>
+                <% if (noticeMessage) { %>
+                    <div class="alert-success" role="status">
+                        <strong>Notification:</strong>
+                        <%= noticeMessage %>
+                    </div>
+                    <% } %>
 
-                        <dl class="detail-list">
-                            <div class="detail-item">
-                                <dt>Task ID</dt>
-                                <dd><strong>
-                                        <%= task.taskCode || 'SP-000' %>
-                                    </strong></dd>
-                            </div>
+                        <% if (!task) { %>
+                            <h1>Task Not Found</h1>
+                            <p class="empty-state">The requested study task could not be found or may have been deleted.
+                            </p>
+                            <% } else { const overdue=task.status !==TaskStatus.COMPLETED && isOverdue(task.dueDate); %>
+                                <div class="detail-header">
+                                    <div class="detail-badges">
+                                        <span class="badge task-id-badge">
+                                            <%= task.taskCode || 'SP-000' %>
+                                        </span>
+                                        <span class="badge status-<%= task.status.toLowerCase() %>">
+                                            <%= task.status.replace('_', ' ' ) %>
+                                        </span>
+                                        <span class="badge priority-<%= (task.priority || 'MEDIUM').toLowerCase() %>">
+                                            <%= task.priority || 'MEDIUM' %>
+                                        </span>
+                                    </div>
+                                    <h1>
+                                        <%= task.title %>
+                                    </h1>
+                                </div>
 
-                            <div class="detail-item">
-                                <dt>System UUID</dt>
-                                <dd><code><%= task.id %></code></dd>
-                            </div>
+                                <dl class="detail-list">
+                                    <div class="detail-item">
+                                        <dt>Task ID</dt>
+                                        <dd><strong>
+                                                <%= task.taskCode || 'SP-000' %>
+                                            </strong></dd>
+                                    </div>
 
-                            <div class="detail-item detail-item-full">
-                                <dt>Description</dt>
-                                <dd>
-                                    <%= task.description %>
-                                </dd>
-                            </div>
+                                    <div class="detail-item">
+                                        <dt>System UUID</dt>
+                                        <dd><code><%= task.id %></code></dd>
+                                    </div>
 
-                            <div class="detail-item">
-                                <dt>Priority Level</dt>
-                                <dd>
-                                    <%= task.priority || 'MEDIUM' %>
-                                </dd>
-                            </div>
+                                    <div class="detail-item detail-item-full">
+                                        <dt>Description</dt>
+                                        <dd>
+                                            <%= task.description %>
+                                        </dd>
+                                    </div>
 
-                            <div class="detail-item">
-                                <dt>Due Date</dt>
-                                <dd>
-                                    <strong>
-                                        <%= formatDate(task.dueDate) %>
-                                    </strong>
-                                    <% if (overdue) { %>
-                                        <span class="overdue-tag">OVERDUE</span>
-                                        <% } %>
-                                </dd>
-                            </div>
+                                    <div class="detail-item">
+                                        <dt>Priority Level</dt>
+                                        <dd>
+                                            <%= task.priority || 'MEDIUM' %>
+                                        </dd>
+                                    </div>
 
-                            <div class="detail-item">
-                                <dt>Task Owner Name</dt>
-                                <dd>
-                                    <%= task.ownerName || 'Unassigned' %>
-                                </dd>
-                            </div>
+                                    <div class="detail-item">
+                                        <dt>Due Date</dt>
+                                        <dd>
+                                            <strong>
+                                                <%= formatDate(task.dueDate) %>
+                                            </strong>
+                                            <% if (overdue) { %>
+                                                <span class="overdue-tag">OVERDUE</span>
+                                                <% } %>
+                                        </dd>
+                                    </div>
 
-                            <div class="detail-item">
-                                <dt>Task Owner Email</dt>
-                                <dd>
-                                    <%= task.ownerEmail || 'Not provided' %>
-                                </dd>
-                            </div>
+                                    <div class="detail-item">
+                                        <dt>Task Owner Name</dt>
+                                        <dd>
+                                            <%= task.ownerName || 'Unassigned' %>
+                                        </dd>
+                                    </div>
 
-                            <div class="detail-item">
-                                <dt>Task Owner Mobile</dt>
-                                <dd>
-                                    <%= task.ownerPhone || 'Not provided' %>
-                                </dd>
-                            </div>
-                        </dl>
+                                    <div class="detail-item">
+                                        <dt>Task Owner Email</dt>
+                                        <dd>
+                                            <%= task.ownerEmail || 'Not provided' %>
+                                        </dd>
+                                    </div>
 
-                        <form action="/tasks/<%= task.id %>/status" method="POST" class="detail-status-form">
-                            <input type="hidden" name="redirectTo" value="/tasks/<%= task.id %>">
-                            <label for="detail-status">Update Task Status:</label>
-                            <select id="detail-status" name="status">
-                                <% Object.values(TaskStatus).forEach(status=> { %>
-                                    <option value="<%= status %>" <%=task.status===status ? 'selected' : '' %>>
-                                        <%= status.replace('_', ' ' ) %>
-                                    </option>
-                                    <% }) %>
-                            </select>
-                            <button type="submit" class="btn-primary">Save &amp; Notify Owner</button>
-                        </form>
-                        <% } %>
+                                    <div class="detail-item">
+                                        <dt>Task Owner Mobile</dt>
+                                        <dd>
+                                            <%= task.ownerPhone || 'Not provided' %>
+                                        </dd>
+                                    </div>
+                                </dl>
+
+                                <form action="/tasks/<%= task.id %>/status" method="POST" class="detail-status-form">
+                                    <input type="hidden" name="redirectTo" value="/tasks/<%= task.id %>">
+                                    <label for="detail-status">Update Task Status:</label>
+                                    <select id="detail-status" name="status">
+                                        <% Object.values(TaskStatus).forEach(status=> { %>
+                                            <option value="<%= status %>" <%=task.status===status ? 'selected' : '' %>>
+                                                <%= status.replace('_', ' ' ) %>
+                                            </option>
+                                            <% }) %>
+                                    </select>
+                                    <button type="submit" class="btn-primary">Save &amp; Notify Owner</button>
+                                </form>
+                                <% } %>
     </section>
 
     <% if (task) { %>
+        <section class="panel">
+            <h2>Edit Task Details</h2>
+            <form action="/tasks/<%= task.id %>/edit" method="POST" class="task-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-taskCode">Task ID *</label>
+                        <input type="text" id="edit-taskCode" name="taskCode" value="<%= task.taskCode %>" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-title">Task Title *</label>
+                        <input type="text" id="edit-title" name="title" value="<%= task.title %>" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-description">Description</label>
+                    <input type="text" id="edit-description" name="description" value="<%= task.description %>">
+                </div>
+
+                <div class="form-row-three">
+                    <div class="form-group">
+                        <label for="edit-status">Status</label>
+                        <select id="edit-status" name="status">
+                            <% Object.values(TaskStatus).forEach(status=> { %>
+                                <option value="<%= status %>" <%=task.status===status ? 'selected' : '' %>>
+                                    <%= status.replace('_', ' ' ) %>
+                                </option>
+                                <% }) %>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-priority">Priority Level</label>
+                        <select id="edit-priority" name="priority">
+                            <% Object.values(PriorityLevel).forEach(level=> { %>
+                                <option value="<%= level %>" <%=task.priority===level ? 'selected' : '' %>>
+                                    <%= level %>
+                                </option>
+                                <% }) %>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-dueDate">Due Date</label>
+                        <input type="date" id="edit-dueDate" name="dueDate" value="<%= task.dueDate %>">
+                    </div>
+                </div>
+
+                <fieldset class="owner-fieldset">
+                    <legend>Task Owner &amp; Status Notification Details</legend>
+                    <div class="form-row-three">
+                        <div class="form-group">
+                            <label for="edit-ownerName">Task Owner Name</label>
+                            <input type="text" id="edit-ownerName" name="ownerName" value="<%= task.ownerName %>">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="edit-ownerEmail">Task Owner Email</label>
+                            <input type="email" id="edit-ownerEmail" name="ownerEmail" value="<%= task.ownerEmail %>">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="edit-ownerPhone">Task Owner Mobile</label>
+                            <input type="tel" id="edit-ownerPhone" name="ownerPhone" value="<%= task.ownerPhone %>">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <button type="submit" class="btn-primary">Save Task Changes</button>
+            </form>
+        </section>
+
         <section class="panel">
             <h2>Status Notification History (<%= task.notifications ? task.notifications.length : 0 %>)</h2>
             <% if (!task.notifications || task.notifications.length===0) { %>
@@ -131,6 +211,20 @@
                             <% }) %>
                     </ul>
                     <% } %>
+        </section>
+
+        <section class="panel">
+            <h2>Delete Task</h2>
+            <p class="panel-subtitle">
+                Permanently remove <strong>
+                    <%= task.taskCode %>
+                </strong> and all associated notification history from
+                PostgreSQL. This action cannot be undone.
+            </p>
+            <form action="/tasks/<%= task.id %>/delete" method="POST"
+                onsubmit="return confirm('Delete this study task and all of its notification logs? This action cannot be undone.');">
+                <button type="submit" class="btn-secondary">Delete Study Task</button>
+            </form>
         </section>
         <% } %>
 
