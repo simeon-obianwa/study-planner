@@ -1,71 +1,189 @@
 <%- include('partials/header') %>
 
-    <section class="panel hero-panel">
-        <span class="hero-eyebrow">Study Plan Management</span>
-        <h1>Organize Your Study Goals with Clarity</h1>
-        <p class="hero-lead">
-            Track coursework milestones, assign task owners with automated status notification logs,
-            and monitor real-time completion progress</p>
-        <div class="hero-actions">
-            <a href="/dashboard" class="btn-primary btn-link-primary">Open Task Dashboard</a>
-            <a href="/analytics" class="btn-secondary">View Study Analytics</a>
-        </div>
-    </section>
+    <% const snapshotGroups=[ { key: 'total' , title: 'Total Tasks' , count: totalCount, tasks: allTasks || [],
+        emptyMessage: 'No study tasks have been created yet. Open the Task Dashboard to add your first task.' ,
+        actionHref: '/dashboard?status=ALL' , actionLabel: 'Manage All Tasks' }, { key: 'active' , title: 'Active Tasks'
+        , count: activeCount, tasks: activeTasks || [],
+        emptyMessage: 'There are currently no active (Pending or In Progress) study tasks.' ,
+        actionHref: '/dashboard?status=IN_PROGRESS' , actionLabel: 'Open Active Dashboard' }, { key: 'completed' ,
+        title: 'Completed Tasks' , count: completedCount, tasks: completedTasks || [],
+        emptyMessage: 'No study tasks have been marked as completed yet.' , actionHref: '/dashboard?status=COMPLETED' ,
+        actionLabel: 'View Completed in Dashboard' }, { key: 'overdue' , title: 'Overdue Tasks' , count: overdueCount,
+        tasks: overdueTasks || [], emptyMessage: 'All active study tasks are currently on schedule.' ,
+        actionHref: '/analytics' , actionLabel: 'View Overdue Analytics' } ]; %>
 
-    <section class="panel">
-        <h2>Live Workspace Snapshot</h2>
-        <div class="stats-grid">
-            <article class="stat-card">
-                <span class="stat-value">
-                    <%= totalCount %>
-                </span>
-                <span class="stat-label">Total Tasks</span>
-            </article>
-            <article class="stat-card">
-                <span class="stat-value">
-                    <%= activeCount %>
-                </span>
-                <span class="stat-label">Active Tasks</span>
-            </article>
-            <article class="stat-card">
-                <span class="stat-value">
-                    <%= completedCount %>
-                </span>
-                <span class="stat-label">Completed</span>
-            </article>
-            <article class="stat-card <%= overdueCount > 0 ? 'stat-card-alert' : '' %>">
-                <span class="stat-value">
-                    <%= overdueCount %>
-                </span>
-                <span class="stat-label">Overdue</span>
-            </article>
-        </div>
-    </section>
+        <section class="panel hero-panel">
+            <span class="hero-eyebrow">Study Plan Management</span>
+            <h1>Organize Your Study Goals with Clarity</h1>
+            <p class="hero-lead">
+                Track coursework milestones, assign task owners with automated status notification logs,
+                and monitor real-time completion progress</p>
+            <div class="hero-actions">
+                <a href="/dashboard" class="btn-primary btn-link-primary">Open Task Dashboard</a>
+                <a href="/analytics" class="btn-secondary">View Study Analytics</a>
+            </div>
+        </section>
 
-    <section class="panel">
-        <h2>Core Capabilities</h2>
-        <div class="feature-grid">
-            <article class="feature-card">
-                <h3>Structured Task Tracking</h3>
-                <p>Create study tasks with custom or auto-generated Task IDs, priority levels, due dates, and instant
-                    status filters.</p>
-                <a href="/dashboard" class="btn-link">Manage Tasks &rarr;</a>
-            </article>
+        <section class="panel" id="workspace-snapshot">
+            <div class="snapshot-header">
+                <h2>Live Workspace Snapshot</h2>
+                <p class="snapshot-hint">Click any metric card to inspect the matching study tasks.</p>
+            </div>
 
-            <article class="feature-card">
-                <h3>Owner Status Notifications</h3>
-                <p>Assign Task Owner Name, Email, and Mobile details so every workflow change logs a timestamped
-                    notification trail.</p>
-                <a href="/dashboard" class="btn-link">Review Task Owners &rarr;</a>
-            </article>
+            <div class="stats-grid" role="group" aria-label="Workspace task metrics">
+                <button type="button" class="stat-card stat-card-btn" data-snapshot-target="total" aria-expanded="false"
+                    aria-controls="snapshot-panel-total">
+                    <span class="stat-value">
+                        <%= totalCount %>
+                    </span>
+                    <span class="stat-label">Total Tasks</span>
+                    <span class="stat-cue">View details</span>
+                </button>
 
-            <article class="feature-card">
-                <h3>Real-Time Progress Analytics</h3>
-                <p>Monitor overall completion percentage, status distribution, and overdue deadlines requiring immediate
-                    follow-up.</p>
-                <a href="/analytics" class="btn-link">Explore Analytics &rarr;</a>
-            </article>
-        </div>
-    </section>
+                <button type="button" class="stat-card stat-card-btn" data-snapshot-target="active"
+                    aria-expanded="false" aria-controls="snapshot-panel-active">
+                    <span class="stat-value">
+                        <%= activeCount %>
+                    </span>
+                    <span class="stat-label">Active Tasks</span>
+                    <span class="stat-cue">View details</span>
+                </button>
 
-    <%- include('partials/footer') %>
+                <button type="button" class="stat-card stat-card-btn" data-snapshot-target="completed"
+                    aria-expanded="false" aria-controls="snapshot-panel-completed">
+                    <span class="stat-value">
+                        <%= completedCount %>
+                    </span>
+                    <span class="stat-label">Completed</span>
+                    <span class="stat-cue">View details</span>
+                </button>
+
+                <button type="button" class="stat-card stat-card-btn <%= overdueCount > 0 ? 'stat-card-alert' : '' %>"
+                    data-snapshot-target="overdue" aria-expanded="false" aria-controls="snapshot-panel-overdue">
+                    <span class="stat-value">
+                        <%= overdueCount %>
+                    </span>
+                    <span class="stat-label">Overdue</span>
+                    <span class="stat-cue">View details</span>
+                </button>
+            </div>
+
+            <div class="snapshot-details" id="snapshot-details" aria-live="polite" hidden>
+                <% snapshotGroups.forEach((group)=> { %>
+                    <div class="snapshot-panel" id="snapshot-panel-<%= group.key %>"
+                        data-snapshot-panel="<%= group.key %>" hidden>
+                        <div class="snapshot-panel-header">
+                            <h3>
+                                <%= group.title %> (<%= group.count %>)
+                            </h3>
+                            <div class="snapshot-panel-actions">
+                                <a href="<%= group.actionHref %>" class="btn-link">
+                                    <%= group.actionLabel %> &rarr;
+                                </a>
+                                <button type="button" class="snapshot-close-btn" data-snapshot-close>
+                                    Close
+                                </button>
+                            </div>
+                        </div>
+
+                        <% if (group.tasks.length===0) { %>
+                            <p class="empty-state">
+                                <%= group.emptyMessage %>
+                            </p>
+                            <% } else { %>
+                                <ul class="snapshot-task-list">
+                                    <% group.tasks.forEach((task)=> {
+                                        const overdue = task.status !== TaskStatus.COMPLETED && isOverdue(task.dueDate);
+                                        %>
+                                        <li class="snapshot-task-item <%= overdue ? 'is-overdue' : '' %>">
+                                            <div class="snapshot-task-main">
+                                                <div class="snapshot-task-heading">
+                                                    <span class="badge task-id-badge">
+                                                        <%= task.taskCode || 'SP-000' %>
+                                                    </span>
+                                                    <a href="/tasks/<%= task.id %>" class="snapshot-task-title">
+                                                        <%= task.title %>
+                                                    </a>
+                                                </div>
+
+                                                <% if (task.description) { %>
+                                                    <p class="snapshot-task-desc">
+                                                        <%= task.description %>
+                                                    </p>
+                                                    <% } %>
+
+                                                        <div class="snapshot-task-owner">
+                                                            Owner: <strong>
+                                                                <%= task.ownerName || 'Unassigned' %>
+                                                            </strong>
+                                                            <% if (task.ownerEmail) { %>
+                                                                &bull; <%= task.ownerEmail %>
+                                                                    <% } %>
+                                                                        <% if (task.ownerPhone) { %>
+                                                                            &bull; <%= task.ownerPhone %>
+                                                                                <% } %>
+                                                        </div>
+                                            </div>
+
+                                            <div class="snapshot-task-meta">
+                                                <div class="badge-group">
+                                                    <span class="badge status-<%= task.status.toLowerCase() %>">
+                                                        <%= task.status.replace('_', ' ' ) %>
+                                                    </span>
+                                                    <span
+                                                        class="badge priority-<%= (task.priority || 'MEDIUM').toLowerCase() %>">
+                                                        <%= task.priority || 'MEDIUM' %>
+                                                    </span>
+                                                </div>
+                                                <span class="snapshot-task-due">
+                                                    Due: <strong>
+                                                        <%= formatDate(task.dueDate) %>
+                                                    </strong>
+                                                    <% if (overdue) { %>
+                                                        <span class="overdue-tag">OVERDUE</span>
+                                                        <% } %>
+                                                </span>
+                                                <a href="/tasks/<%= task.id %>" class="btn-link">
+                                                    Open Task &rarr;
+                                                </a>
+                                            </div>
+                                        </li>
+                                        <% }) %>
+                                </ul>
+                                <% } %>
+                    </div>
+                    <% }) %>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Core Capabilities</h2>
+            <div class="feature-grid">
+                <article class="feature-card">
+                    <h3>Structured Task Tracking</h3>
+                    <p>Create study tasks with custom or auto-generated Task IDs, priority levels, due dates, and
+                        instant
+                        status filters.</p>
+                    <a href="/dashboard" class="btn-link">Manage Tasks &rarr;</a>
+                </article>
+
+                <article class="feature-card">
+                    <h3>Owner Status Notifications</h3>
+                    <p>Assign Task Owner Name, Email, and Mobile details so every workflow change logs a timestamped
+                        notification trail.</p>
+                    <a href="/dashboard" class="btn-link">Review Task Owners &rarr;</a>
+                </article>
+
+                <article class="feature-card">
+                    <h3>Real-Time Progress Analytics</h3>
+                    <p>Monitor overall completion percentage, status distribution, and overdue deadlines requiring
+                        immediate
+                        follow-up.</p>
+                    <a href="/analytics" class="btn-link">Explore Analytics &rarr;</a>
+                </article>
+            </div>
+        </section>
+
+        <script type="module" src="/js/homeSnapshot.js"></script>
+
+        <%- include('partials/footer') %>

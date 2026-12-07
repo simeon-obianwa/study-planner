@@ -21,18 +21,28 @@ function getSafeRedirect(target, fallback = '/dashboard') {
     return fallback;
 }
 
-// GET / — Dynamic Home Landing Page
+// GET / — Dynamic Home Landing Page with Interactive Snapshot Data
 export async function renderHomePage(req, res, next) {
     try {
         const allTasks = await getAllTasks();
-        const stats = calculateAnalytics(allTasks);
+        const activeTasks = allTasks.filter(
+            (t) => t.status !== TaskStatus.COMPLETED
+        );
+        const completedTasks = allTasks.filter(
+            (t) => t.status === TaskStatus.COMPLETED
+        );
+        const overdueTasks = activeTasks.filter((t) => isOverdue(t.dueDate));
 
         res.render('home', {
             pageTitle: 'Home | Study Planner',
-            totalCount: stats.total,
-            activeCount: stats.total - stats.completed,
-            completedCount: stats.completed,
-            overdueCount: stats.overdue
+            totalCount: allTasks.length,
+            activeCount: activeTasks.length,
+            completedCount: completedTasks.length,
+            overdueCount: overdueTasks.length,
+            allTasks,
+            activeTasks,
+            completedTasks,
+            overdueTasks
         });
     } catch (error) {
         next(error);
@@ -166,7 +176,7 @@ export async function handleUpdateTaskStatus(req, res, next) {
     }
 }
 
-// POST /tasks/:id/edit — Full task update (wired for Checkpoint 4 edit form)
+// POST /tasks/:id/edit — Full task update
 export async function handleUpdateTask(req, res, next) {
     try {
         const { id } = req.params;
